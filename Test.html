@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f5f7f9;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            padding: 32px 40px;
+        }
+        h1 {
+            color: #1a3a8f;
+            margin-bottom: 24px;
+        }
+        .loan-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+        .loan-form label {
+            font-weight: 500;
+            margin-bottom: 6px;
+            display: block;
+        }
+        .loan-form input, .loan-form select {
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            width: 100%;
+            font-size: 15px;
+        }
+        .loan-form .form-group {
+            flex: 1 1 220px;
+            min-width: 220px;
+        }
+        .loan-form button {
+            background: #1a3a8f;
+            color: #fff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 24px;
+        }
+        .loan-form button:hover {
+            background: #2a56b6;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 24px;
+        }
+        th, td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: left;
+        }
+        th {
+            background: #f0f5ff;
+            color: #1a3a8f;
+        }
+        tr:last-child td {
+            border-bottom: none;
+        }
+        .status-approved {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .status-pending {
+            color: #ffc107;
+            font-weight: 600;
+        }
+        .status-rejected {
+            color: #dc3545;
+            font-weight: 600;
+        }
+        @media (max-width: 700px) {
+            .container {
+                padding: 16px 6px;
+            }
+            .loan-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-hand-holding-usd"></i> Loan Management</h1>
+        <form class="loan-form" id="loanForm">
+            <div class="form-group">
+                <label for="borrower">Borrower Name</label>
+                <input type="text" id="borrower" name="borrower" required>
+            </div>
+            <div class="form-group">
+                <label for="amount">Loan Amount ($)</label>
+                <input type="number" id="amount" name="amount" min="0" required>
+            </div>
+            <div class="form-group">
+                <label for="type">Loan Type</label>
+                <select id="type" name="type" required>
+                    <option value="Personal">Personal</option>
+                    <option value="Business">Business</option>
+                    <option value="Mortgage">Mortgage</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="status">Status</label>
+                <select id="status" name="status" required>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div class="form-group" style="flex-basis:100%;text-align:right;">
+                <button type="submit"><i class="fas fa-plus"></i> Add Loan</button>
+            </div>
+        </form>
+        <table id="loansTable">
+            <thead>
+                <tr>
+                    <th>Borrower</th>
+                    <th>Amount ($)</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Jane Smith</td>
+                    <td>5000</td>
+                    <td>Personal</td>
+                    <td class="status-approved">Approved</td>
+                </tr>
+                <tr>
+                    <td>Acme Corp</td>
+                    <td>20000</td>
+                    <td>Business</td>
+                    <td class="status-pending">Pending</td>
+                </tr>
+                <tr>
+                    <td>John Doe</td>
+                    <td>150000</td>
+                    <td>Mortgage</td>
+                    <td class="status-rejected">Rejected</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <script>
+        document.getElementById('loanForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const borrower = document.getElementById('borrower').value;
+            const amount = document.getElementById('amount').value;
+            const type = document.getElementById('type').value;
+            const status = document.getElementById('status').value;
+            const table = document.getElementById('loansTable').getElementsByTagName('tbody')[0];
+            const row = table.insertRow();
+            row.insertCell(0).innerText = borrower;
+            row.insertCell(1).innerText = amount;
+            row.insertCell(2).innerText = type;
+            const statusCell = row.insertCell(3);
+            statusCell.innerText = status;
+            statusCell.className = 'status-' + status.toLowerCase();
+            this.reset();
+        });
+    </script>
+</body>
+</html>

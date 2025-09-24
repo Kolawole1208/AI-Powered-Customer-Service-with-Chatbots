@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LoanMaster Pro | Enterprise Loan Management</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --secondary: #7c3aed;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --dark: #1f2937;
+      --light: #f8fafc;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-500: #6b7280;
+      --gray-700: #374151;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+      background: #f8fafc;
+      color: var(--dark);
+      line-height: 1.6;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Enhanced Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(180deg, var(--primary), var(--primary-dark));
+      color: white;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      z-index: 1000;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 24px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-header .logo-icon {
+      background: rgba(255, 255, 255, 0.2);
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-menu {
+      flex: 1;
+      padding: 0 16px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .menu-item i {
+      font-size: 20px;
+      width: 24px;
+      text-align: center;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(4px);
+    }
+
+    .menu-item.active {
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      position: relative;
+    }
+
+    .menu-item.active::before {
+      content: '';
+      position: absolute;
+      left: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 80%;
+      background: white;
+      border-radius: 2px;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .top-header {
+      background: white;
+      padding: 20px 32px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+    }
+
+    .header-title h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    .header-title p {
+      color: var(--gray-500);
+      font-size: 14px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--gray-200);
+      color: var(--gray-700);
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .user-profile:hover {
+      background: var(--gray-100);
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    /* Dashboard Content */
+    .dashboard-content {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+    }
+
+    .dashboard {
+      display: none;
+      animation: fadeInUp 0.5s ease-out;
+    }
+
+    .dashboard.active {
+      display: block;
+    }
+
+    /* KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .kpi-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      border-left: 4px solid var(--primary);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .kpi-card.warning {
+      border-left-color: var(--warning);
+    }
+
+    .kpi-card.success {
+      border-left-color: var(--success);
+    }
+
+    .kpi-card.danger {
+      border-left-color: var(--danger);
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    .kpi-label {
+      color: var(--gray-500);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .kpi-trend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    .trend-up {
+      color: var(--success);
+    }
+
+    .trend-down {
+      color: var(--danger);
+    }
+
+    /* Charts Section */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .chart-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .chart-container {
+      height: 300px;
+      position: relative;
+    }
+
+    /* Data Tables */
+    .data-section {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--gray-700);
+      background: var(--gray-100);
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-pending {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .status-approved {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .status-rejected {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .status-active {
+      background: #dbeafe;
+      color: #2563eb;
+    }
+
+    .status-overdue {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    /* Mobile Menu Button */
+    .mobile-menu-btn {
+      display: none;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        height: 100vh;
+        transform: translateX(-100%);
+      }
+
+      .sidebar.active {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        width: 100%;
+      }
+
+      .mobile-menu-btn {
+        display: block;
+      }
+
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .top-header {
+        padding: 16px;
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+      }
+
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .dashboard-content {
+        padding: 16px;
+      }
+
+      table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Enhanced Sidebar -->
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h1>
+          <div class="logo-icon">
+            <i class="fas fa-landmark"></i>
+          </div>
+          LoanMaster Pro
+        </h1>
+      </div>
+      <div class="nav-menu">
+        <div class="menu-item active" onclick="showDashboard('applications', this)">
+          <i class="fas fa-file-contract"></i>
+          <span>Loan Applications</span>
+        </div>
+        <div class="menu-item" onclick="showDashboard('portfolio', this)">
+          <i class="fas fa-briefcase"></i>
+          <span>Loan Portfolio</span>
+        </div>
+        <div class="menu-item" onclick="showDashboard('schedule', this)">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Payment Schedule</span>
+        </div>
+        <div class="menu-item" onclick="showDashboard('analytics', this)">
+          <i class="fas fa-chart-bar"></i>
+          <span>Analytics</span>
+        </div>
+        <div class="menu-item" onclick="showDashboard('customers', this)">
+          <i class="fas fa-users"></i>
+          <span>Customer Management</span>
+        </div>
+        <div class="menu-item" onclick="showDashboard('reports', this)">
+          <i class="fas fa-file-chart-line"></i>
+          <span>Reports</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Top Header -->
+      <div class="top-header">
+        <div class="header-title">
+          <h1 id="pageTitle">Loan Applications</h1>
+          <p id="pageSubtitle">Manage and review loan applications</p>
+        </div>
+        <div class="header-actions">
+          <button class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+          </button>
+          <button class="btn btn-outline">
+            <i class="fas fa-download"></i> Export
+          </button>
+          <button class="btn btn-primary">
+            <i class="fas fa-plus"></i> New Application
+          </button>
+          <div class="user-profile">
+            <div class="avatar">LM</div>
+            <div>
+              <div>Loan Manager</div>
+              <div style="font-size: 12px; color: var(--gray-500);">Administrator</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard Content -->
+      <div class="dashboard-content">
+        
+        <!-- Loan Applications Dashboard -->
+        <div id="applications" class="dashboard active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Pending Applications</div>
+                  <div class="kpi-value">24</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--warning);">
+                  <i class="fas fa-clock"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-up">
+                <i class="fas fa-arrow-up"></i> 12% increase this week
+              </div>
+            </div>
+            <div class="kpi-card success">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Approval Rate</div>
+                  <div class="kpi-value">68%</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--success);">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-up">
+                <i class="fas fa-arrow-up"></i> 2.5% from last month
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Avg. Processing Time</div>
+                  <div class="kpi-value">3.2d</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--primary);">
+                  <i class="fas fa-hourglass-half"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-down">
+                <i class="fas fa-arrow-down"></i> 0.5d faster
+              </div>
+            </div>
+            <div class="kpi-card danger">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">High-Risk Applications</div>
+                  <div class="kpi-value">8</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--danger);">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-down">
+                <i class="fas fa-arrow-down"></i> 3 less than last week
+              </div>
+            </div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">Application Status Overview</div>
+                <select class="btn-outline" style="padding: 8px;">
+                  <option>Last 30 Days</option>
+                  <option>Last 90 Days</option>
+                  <option>Year to Date</option>
+                </select>
+              </div>
+              <div class="chart-container">
+                <canvas id="applicationsChart"></canvas>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-header">
+                <div class="chart-title">Approval Trends</div>
+              </div>
+              <div class="chart-container">
+                <canvas id="approvalChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="data-section">
+            <div class="section-header">
+              <div class="section-title">Recent Applications</div>
+              <button class="btn btn-outline">View All</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Application ID</th>
+                  <th>Applicant</th>
+                  <th>Loan Amount</th>
+                  <th>Type</th>
+                  <th>Applied Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#APP-2023-001</td>
+                  <td>John Smith</td>
+                  <td>$25,000</td>
+                  <td>Personal</td>
+                  <td>2023-06-15</td>
+                  <td><span class="status-badge status-pending">Pending Review</span></td>
+                  <td>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Review</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#APP-2023-002</td>
+                  <td>Sarah Johnson</td>
+                  <td>$150,000</td>
+                  <td>Mortgage</td>
+                  <td>2023-06-14</td>
+                  <td><span class="status-badge status-approved">Approved</span></td>
+                  <td>
+                    <button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">View</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#APP-2023-003</td>
+                  <td>Mike Brown</td>
+                  <td>$45,000</td>
+                  <td>Auto</td>
+                  <td>2023-06-13</td>
+                  <td><span class="status-badge status-rejected">Rejected</span></td>
+                  <td>
+                    <button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;">View</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Loan Portfolio Dashboard -->
+        <div id="portfolio" class="dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Total Portfolio Value</div>
+                  <div class="kpi-value">$4.82M</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--primary);">
+                  <i class="fas fa-hand-holding-usd"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-up">
+                <i class="fas fa-arrow-up"></i> 5.2% growth this quarter
+              </div>
+            </div>
+            <div class="kpi-card success">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Active Loans</div>
+                  <div class="kpi-value">342</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--success);">
+                  <i class="fas fa-file-contract"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-up">
+                <i class="fas fa-arrow-up"></i> 8 new loans this month
+              </div>
+            </div>
+            <div class="kpi-card danger">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Delinquency Rate</div>
+                  <div class="kpi-value">4.2%</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--danger);">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-down">
+                <i class="fas fa-arrow-down"></i> 0.8% improvement
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Monthly Revenue</div>
+                  <div class="kpi-value">$86,540</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--secondary);">
+                  <i class="fas fa-dollar-sign"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-up">
+                <i class="fas fa-arrow-up"></i> 3.7% from last month
+              </div>
+            </div>
+          </div>
+
+          <div class="data-section">
+            <div class="section-header">
+              <div class="section-title">Active Loans Portfolio</div>
+              <button class="btn btn-outline">Export Portfolio</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Loan ID</th>
+                  <th>Customer</th>
+                  <th>Loan Amount</th>
+                  <th>Type</th>
+                  <th>Issue Date</th>
+                  <th>Status</th>
+                  <th>Balance</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#L-2847</td>
+                  <td>Robert Wilson</td>
+                  <td>$50,000</td>
+                  <td>Personal</td>
+                  <td>2023-01-15</td>
+                  <td><span class="status-badge status-active">Active</span></td>
+                  <td>$32,500</td>
+                </tr>
+                <tr>
+                  <td>#L-3921</td>
+                  <td>Amanda Clark</td>
+                  <td>$150,000</td>
+                  <td>Mortgage</td>
+                  <td>2022-11-20</td>
+                  <td><span class="status-badge status-active">Active</span></td>
+                  <td>$125,000</td>
+                </tr>
+                <tr>
+                  <td>#L-4553</td>
+                  <td>James Miller</td>
+                  <td>$25,000</td>
+                  <td>Auto</td>
+                  <td>2023-03-10</td>
+                  <td><span class="status-badge status-overdue">Delinquent</span></td>
+                  <td>$18,750</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Payment Schedule Dashboard -->
+        <div id="schedule" class="dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card warning">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Due This Week</div>
+                  <div class="kpi-value">42</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--warning);">
+                  <i class="fas fa-calendar-week"></i>
+                </div>
+              </div>
+              <div class="kpi-trend">Payments due</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Total Due Amount</div>
+                  <div class="kpi-value">$124,580</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--primary);">
+                  <i class="fas fa-money-bill-wave"></i>
+                </div>
+              </div>
+              <div class="kpi-trend">This month</div>
+            </div>
+            <div class="kpi-card success">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">On-time Payments</div>
+                  <div class="kpi-value">92%</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--success);">
+                  <i class="fas fa-check-double"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-up">
+                <i class="fas fa-arrow-up"></i> 3% improvement
+              </div>
+            </div>
+            <div class="kpi-card danger">
+              <div class="kpi-header">
+                <div>
+                  <div class="kpi-label">Overdue Payments</div>
+                  <div class="kpi-value">18</div>
+                </div>
+                <div class="kpi-icon" style="background: var(--danger);">
+                  <i class="fas fa-exclamation-circle"></i>
+                </div>
+              </div>
+              <div class="kpi-trend trend-down">
+                <i class="fas fa-arrow-down"></i> 5 less than last month
+              </div>
+            </div>
+          </div>
+
+          <div class="data-section">
+            <div class="section-header">
+              <div class="section-title">Payment Schedule</div>
+              <div>
+                <select class="btn-outline" style="padding: 8px; margin-right: 10px;">
+                  <option>This Week</option>
+                  <option>This Month</option>
+                  <option>This Quarter</option>
+                </select>
+                <button class="btn btn-outline">Generate Report</button>
+              </div>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>Loan ID</th>
+                  <th>Customer</th>
+                  <th>Due Date</th>
+                  <th>Amount Due</th>
+                  <th>Principal</th>
+                  <th>Interest</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#L-2847</td>
+                  <td>Robert Wilson</td>
+                  <td>2023-06-25</td>
+                  <td>$1,250</td>
+                  <td>$950</td>
+                  <td>$300</td>
+                  <td><span class="status-badge status-pending">Pending</span></td>
+                  <td>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Mark Paid</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#L-3921</td>
+                  <td>Amanda Clark</td>
+                  <td>2023-06-28</td>
+                  <td>$850</td>
+                  <td>$650</td>
+                  <td>$200</td>
+                  <td><span class="status-badge status-pending">Pending</span></td>
+                  <td>
+                    <button class="btn btn-primary" style="padding: 6px 12px; font-size: 12px;">Mark Paid</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td>#L-4553</td>
+                  <td>James Miller</td>
+                  <td>2023-06-15</td>
+                  <td>$750</td>
+                  <td>$600</td>
+                  <td>$150</td>
+                  <td><span class="status-badge status-overdue">Overdue</span></td>
+                  <td>
+                    <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px; background: var(--danger);">Contact</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Additional dashboards can be added here -->
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dashboard navigation functionality
+    function showDashboard(id, element) {
+      // Hide all dashboards
+      document.querySelectorAll('.dashboard').forEach(d => d.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+
+      // Update active menu item
+      document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+      element.classList.add('active');
+
+      // Update page title based on dashboard
+      const titles = {
+        'applications': 'Loan Applications',
+        'portfolio': 'Loan Portfolio',
+        'schedule': 'Payment Schedule',
+        'analytics': 'Analytics Dashboard',
+        'customers': 'Customer Management',
+        'reports': 'Reports & Insights'
+      };
+
+      const subtitles = {
+        'applications': 'Manage and review loan applications',
+        'portfolio': 'Monitor your loan portfolio performance',
+        'schedule': 'Track payment schedules and collections',
+        'analytics': 'Advanced analytics and insights',
+        'customers': 'Manage customer relationships',
+        'reports': 'Generate comprehensive reports'
+      };
+
+      document.getElementById('pageTitle').textContent = titles[id];
+      document.getElementById('pageSubtitle').textContent = subtitles[id];
+
+      // Initialize charts for the active dashboard
+      initializeCharts(id);
+    }
+
+    // Mobile sidebar toggle
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    // Chart initialization
+    function initializeCharts(dashboardId) {
+      if (dashboardId === 'applications') {
+        // Applications Status Chart
+        const applicationsCtx = document.getElementById('applicationsChart').getContext('2d');
+        new Chart(applicationsCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Approved', 'Pending', 'Rejected', 'Under Review'],
+            datasets: [{
+              data: [45, 24, 8, 15],
+              backgroundColor: [
+                '#10b981',
+                '#f59e0b',
+                '#ef4444',
+                '#3b82f6'
+              ],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom'
+              }
+            }
+          }
+        });
+
+        // Approval Trends Chart
+        const approvalCtx = document.getElementById('approvalChart').getContext('2d');
+        new Chart(approvalCtx, {
+          type: 'line',
+          data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+              label: 'Approval Rate',
+              data: [62, 65, 63, 67, 66, 68],
+              borderColor: '#10b981',
+              backgroundColor: 'rgba(16, 185, 129, 0.1)',
+              borderWidth: 3,
+              tension: 0.4,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: false,
+                min: 50,
+                max: 80
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // Initialize charts on page load
+    document.addEventListener('DOMContentLoaded', function() {
+      initializeCharts('applications');
+      
+      // Simulate real-time data updates
+      setInterval(() => {
+        // This would typically fetch data from an API
+        console.log('Updating dashboard data...');
+      }, 30000);
+    });
+
+    // Close sidebar when clicking outside on mobile
+    document.addEventListener('click', function(event) {
+      const sidebar = document.getElementById('sidebar');
+      const mobileBtn = document.querySelector('.mobile-menu-btn');
+      
+      if (window.innerWidth <= 768 && 
+          !sidebar.contains(event.target) && 
+          !mobileBtn.contains(event.target)) {
+        sidebar.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>
